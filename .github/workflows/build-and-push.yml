@@ -33,7 +33,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.30Nov }}
+          password: ${{ secrets.GHCR_30_NOV }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -71,7 +71,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.30Nov }}
+          password: ${{ secrets.GHCR_30_NOV }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
