@@ -13,3 +13,5 @@ spring:
       ddl-auto: update
 cds:
   data-source.auto-config.enabled: false
+  datasource:
+    deploy-schema: true
