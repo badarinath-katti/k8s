@@ -43,7 +43,7 @@ jobs:
         with:
           context: books
           push: true
-          platforms: linux/amd64
+          platforms: linux/arm64
           tags: ghcr.io/badarinath-katti/books:latest
 
   orders:
@@ -82,5 +82,5 @@ jobs:
         with:
           context: orders
           push: true
-          platforms: linux/amd64
+          platforms: linux/arm64
           tags: ghcr.io/badarinath-katti/orders:latest
