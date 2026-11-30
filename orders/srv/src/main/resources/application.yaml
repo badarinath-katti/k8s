@@ -1,6 +1,8 @@
-
 ---
 spring:
+  sql:
+    init:
+      mode: always
   config.activate.on-profile: default
   datasource:
     url: jdbc:postgresql://books-db:5432/books
