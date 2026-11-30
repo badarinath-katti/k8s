@@ -1,7 +1,13 @@
 {
   "requires": {
     "db": {
-      "kind": "postgres"
+      "kind": "postgres",
+      "[production]": {
+        "kind": "postgres"
+      }
+    },
+    "postgres": {
+      "impl": "@cap-js/postgres"
     }
   }
 }
