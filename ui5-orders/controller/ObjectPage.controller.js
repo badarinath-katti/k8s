@@ -1,11 +1,13 @@
 sap.ui.define([
-  "sap/ui/core/mvc/Controller"
-], function (Controller) {
+  "sap/ui/core/mvc/Controller",
+  "sap/ui/model/json/JSONModel"
+], function (Controller, JSONModel) {
   "use strict";
 
   return Controller.extend("orders.controller.ObjectPage", {
 
     onInit: function () {
+      this.getView().setModel(new JSONModel({}), "bookInfo");
       this.getOwnerComponent().getRouter()
         .getRoute("object")
         .attachPatternMatched(this._onRouteMatched, this);
@@ -19,11 +21,23 @@ sap.ui.define([
           dataRequested: function () {
             this.getView().setBusy(true);
           }.bind(this),
-          dataReceived: function () {
+          dataReceived: function (oData) {
             this.getView().setBusy(false);
+            var oOrder = oData.getParameter("data");
+            if (oOrder && oOrder.bookID) {
+              this._fetchBook(oOrder.bookID);
+            }
           }.bind(this)
         }
       });
+    },
+
+    _fetchBook: function (iBookId) {
+      var oBooksModel = this.getOwnerComponent().getModel("books");
+      var oContext = oBooksModel.bindContext("/Books(" + iBookId + ")");
+      oContext.requestObject().then(function (oBook) {
+        this.getView().getModel("bookInfo").setData(oBook || {});
+      }.bind(this));
     },
 
     onNavBack: function () {

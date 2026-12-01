@@ -4,6 +4,7 @@
   xmlns="sap.m"
   xmlns:uxap="sap.uxap"
   xmlns:form="sap.ui.layout.form"
+  xmlns:l="sap.ui.layout"
   displayBlock="true">
 
   <uxap:ObjectPageLayout id="objectPage" showTitleInHeaderContent="true">
@@ -38,8 +39,11 @@
                 <Text text="{ID}"/>
                 <Label text="Customer"/>
                 <Text text="{customerName}"/>
-                <Label text="Book ID"/>
-                <Text text="{bookID}"/>
+                <Label text="Book"/>
+                <VBox>
+                  <Text text="{bookInfo>title}"/>
+                  <Text text="{bookInfo>author}" class="sapUiTinyMarginTop"/>
+                </VBox>
                 <Label text="Quantity"/>
                 <ObjectNumber number="{quantity}"/>
                 <Label text="Total Price"/>

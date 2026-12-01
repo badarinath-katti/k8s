@@ -11,6 +11,13 @@
         "settings": {
           "odataVersion": "4.0"
         }
+      },
+      "BooksService": {
+        "uri": "/odata/v4/BooksService/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
       }
     }
   },
@@ -56,6 +63,16 @@
       "": {
         "dataSource": "OrdersService",
         "preload": true,
+        "type": "sap.ui.model.odata.v4.ODataModel",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true
+        }
+      },
+      "books": {
+        "dataSource": "BooksService",
+        "preload": false,
         "type": "sap.ui.model.odata.v4.ODataModel",
         "settings": {
           "synchronizationMode": "None",
