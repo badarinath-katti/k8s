@@ -7,7 +7,35 @@ on:
   workflow_dispatch:
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      books: ${{ steps.filter.outputs.books }}
+      orders: ${{ steps.filter.outputs.orders }}
+      ui5-books: ${{ steps.filter.outputs.ui5-books }}
+      ui5-orders: ${{ steps.filter.outputs.ui5-orders }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            books:
+              - 'books/**'
+              - '.github/workflows/build-and-push.yml'
+            orders:
+              - 'orders/**'
+              - '.github/workflows/build-and-push.yml'
+            ui5-books:
+              - 'ui5-books/**'
+              - '.github/workflows/build-and-push.yml'
+            ui5-orders:
+              - 'ui5-orders/**'
+              - '.github/workflows/build-and-push.yml'
+
   books:
+    needs: changes
+    if: needs.changes.outputs.books == 'true'
     name: Build & Push books
     runs-on: ubuntu-latest
     permissions:
@@ -47,6 +75,8 @@ jobs:
           tags: ghcr.io/badarinath-katti/books:latest
 
   orders:
+    needs: changes
+    if: needs.changes.outputs.orders == 'true'
     name: Build & Push orders
     runs-on: ubuntu-latest
     permissions:
@@ -86,6 +116,8 @@ jobs:
           tags: ghcr.io/badarinath-katti/orders:latest
 
   ui5-books:
+    needs: changes
+    if: needs.changes.outputs['ui5-books'] == 'true'
     name: Build & Push ui5-books
     runs-on: ubuntu-latest
     permissions:
@@ -114,6 +146,8 @@ jobs:
           tags: ghcr.io/badarinath-katti/ui5-books:latest
 
   ui5-orders:
+    needs: changes
+    if: needs.changes.outputs['ui5-orders'] == 'true'
     name: Build & Push ui5-orders
     runs-on: ubuntu-latest
     permissions:
