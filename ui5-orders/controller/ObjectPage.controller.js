@@ -17,13 +17,18 @@ sap.ui.define([
       var sOrderId = oEvent.getParameter("arguments").orderId;
       this.getView().bindElement({
         path: "/Orders(" + sOrderId + ")",
+        parameters: {
+          $select: "ID,bookID,customerName,quantity,totalPrice,status"
+        },
         events: {
           dataRequested: function () {
             this.getView().setBusy(true);
           }.bind(this),
-          dataReceived: function (oData) {
+          dataReceived: function () {
             this.getView().setBusy(false);
-            var oOrder = oData.getParameter("data");
+            var oContext = this.getView().getBindingContext();
+            var oOrder = oContext ? oContext.getObject() : null;
+            console.log("dataReceived", JSON.stringify(oOrder));
             if (oOrder && oOrder.bookID) {
               this._fetchBook(oOrder.bookID);
             }
