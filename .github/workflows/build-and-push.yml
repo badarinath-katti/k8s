@@ -132,8 +132,9 @@ jobs:
           GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
         run: |
           git clone https://x-access-token:${GITOPS_TOKEN}@github.com/badarinath-katti/k8s-gitops.git
-          git config -C k8s-gitops user.email "ci@github.com"
-          git config -C k8s-gitops user.name "GitHub Actions"
+          cd k8s-gitops
+          git config user.email "ci@github.com"
+          git config user.name "GitHub Actions"
 
       - name: Update digests
         run: |
