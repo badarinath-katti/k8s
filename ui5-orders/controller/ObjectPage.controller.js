@@ -7,7 +7,7 @@ sap.ui.define([
   return Controller.extend("orders.controller.ObjectPage", {
 
     onInit: function () {
-      this.getView().setModel(new JSONModel({}), "bookInfo");
+      this.getOwnerComponent().setModel(new JSONModel({}), "bookInfo");
       this.getOwnerComponent().getRouter()
         .getRoute("object")
         .attachPatternMatched(this._onRouteMatched, this);
@@ -42,9 +42,9 @@ sap.ui.define([
       var oBooksModel = this.getOwnerComponent().getModel("books");
       var oContext = oBooksModel.bindContext("/Books(" + iBookId + ")");
       oContext.requestObject().then(function (oBook) {
-        var oBookModel = this.getView().getModel("bookInfo");
+        console.log("book data", JSON.stringify(oBook));
+        var oBookModel = this.getOwnerComponent().getModel("bookInfo");
         oBookModel.setData(oBook || {});
-        oBookModel.refresh();
       }.bind(this));
     },
 
