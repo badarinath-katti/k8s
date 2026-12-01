@@ -13,6 +13,10 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
+books:
+  service:
+    url: ${BOOKS_SERVICE_URL:http://localhost:9001}
+
 cds:
   data-source.auto-config.enabled: false
   datasource:
