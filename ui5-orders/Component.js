@@ -1,8 +1,10 @@
-sap.ui.define([], function () {
+sap.ui.define([
+  "sap/ui/core/UIComponent"
+], function (UIComponent) {
   "use strict";
-  return {
+  return UIComponent.extend("orders", {
     metadata: {
       manifest: "json"
     }
-  };
+  });
 });
