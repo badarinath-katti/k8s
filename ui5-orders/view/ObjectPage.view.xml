@@ -41,8 +41,8 @@
                 <Text text="{customerName}"/>
                 <Label text="Book"/>
                 <VBox>
-                  <Text text="{bookInfo>title}"/>
-                  <Text text="{bookInfo>author}" class="sapUiTinyMarginTop"/>
+                  <Text text="{bookInfo>/title}"/>
+                  <Text text="{bookInfo>/author}" class="sapUiTinyMarginTop"/>
                 </VBox>
                 <Label text="Quantity"/>
                 <ObjectNumber number="{quantity}"/>

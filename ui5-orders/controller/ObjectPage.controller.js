@@ -7,7 +7,8 @@ sap.ui.define([
   return Controller.extend("orders.controller.ObjectPage", {
 
     onInit: function () {
-      this.getOwnerComponent().setModel(new JSONModel({}), "bookInfo");
+      var oBookModel = new JSONModel({ title: "", author: "" });
+      this.getView().setModel(oBookModel, "bookInfo");
       this.getOwnerComponent().getRouter()
         .getRoute("object")
         .attachPatternMatched(this._onRouteMatched, this);
@@ -15,6 +16,7 @@ sap.ui.define([
 
     _onRouteMatched: function (oEvent) {
       var sOrderId = oEvent.getParameter("arguments").orderId;
+      this.getView().getModel("bookInfo").setData({ title: "", author: "" });
       this.getView().bindElement({
         path: "/Orders(" + sOrderId + ")",
         parameters: {
@@ -28,7 +30,6 @@ sap.ui.define([
             this.getView().setBusy(false);
             var oContext = this.getView().getBindingContext();
             var oOrder = oContext ? oContext.getObject() : null;
-            console.log("dataReceived", JSON.stringify(oOrder));
             if (oOrder && oOrder.bookID) {
               this._fetchBook(oOrder.bookID);
             }
@@ -38,13 +39,11 @@ sap.ui.define([
     },
 
     _fetchBook: function (iBookId) {
-      console.log("_fetchBook called with", iBookId);
       var oBooksModel = this.getOwnerComponent().getModel("books");
       var oContext = oBooksModel.bindContext("/Books(" + iBookId + ")");
       oContext.requestObject().then(function (oBook) {
-        console.log("book data", JSON.stringify(oBook));
-        var oBookModel = this.getOwnerComponent().getModel("bookInfo");
-        oBookModel.setData(oBook || {});
+        this.getView().getModel("bookInfo").setProperty("/title", oBook.title || "");
+        this.getView().getModel("bookInfo").setProperty("/author", oBook.author || "");
       }.bind(this));
     },
 
