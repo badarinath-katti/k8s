@@ -1,0 +1,57 @@
+<mvc:View
+  controllerName="books.controller.ListReport"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.f"
+  displayBlock="true">
+
+  <Page title="Books" class="sapUiContentPadding">
+    <subHeader>
+      <Bar>
+        <contentLeft>
+          <SearchField
+            width="20rem"
+            search=".onSearch"
+            liveChange=".onSearch"/>
+        </contentLeft>
+      </Bar>
+    </subHeader>
+
+    <Table
+      id="booksTable"
+      items="{/Books}"
+      mode="SingleSelectMaster"
+      selectionChange=".onSelectionChange"
+      growing="true"
+      growingThreshold="20"
+      noDataText="No books found">
+
+      <headerToolbar>
+        <OverflowToolbar>
+          <Title text="Books ({= ${/Books/$count} ?? ''})" level="H3"/>
+          <ToolbarSpacer/>
+        </OverflowToolbar>
+      </headerToolbar>
+
+      <columns>
+        <Column width="5rem"><Text text="ID"/></Column>
+        <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Title"/></Column>
+        <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Author"/></Column>
+        <Column hAlign="End"><Text text="Price"/></Column>
+        <Column hAlign="End"><Text text="Stock"/></Column>
+      </columns>
+
+      <items>
+        <ColumnListItem type="Navigation" press=".onItemPress">
+          <cells>
+            <ObjectIdentifier title="{ID}"/>
+            <Text text="{title}"/>
+            <Text text="{author}"/>
+            <ObjectNumber number="{price}" unit="EUR"/>
+            <ObjectNumber number="{stock}"/>
+          </cells>
+        </ColumnListItem>
+      </items>
+    </Table>
+  </Page>
+</mvc:View>

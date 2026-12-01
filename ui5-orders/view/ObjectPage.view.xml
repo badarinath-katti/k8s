@@ -1,0 +1,59 @@
+<mvc:View
+  controllerName="orders.controller.ObjectPage"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:uxap="sap.uxap"
+  xmlns:form="sap.ui.layout.form"
+  displayBlock="true">
+
+  <uxap:ObjectPageLayout id="objectPage" showTitleInHeaderContent="true">
+
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle>
+        <uxap:expandedHeading>
+          <Title text="Order {ID}" wrapping="true"/>
+        </uxap:expandedHeading>
+        <uxap:snappedHeading>
+          <Title text="Order {ID}" wrapping="true"/>
+        </uxap:snappedHeading>
+        <uxap:expandedContent>
+          <Label text="{customerName}" design="Bold"/>
+        </uxap:expandedContent>
+        <uxap:actions>
+          <Button text="Back" icon="sap-icon://nav-back" press=".onNavBack"/>
+        </uxap:actions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+
+    <uxap:sections>
+      <uxap:ObjectPageSection title="Details" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection title="">
+            <form:SimpleForm editable="false" layout="ResponsiveGridLayout"
+              labelSpanL="4" labelSpanM="4"
+              emptySpanL="1" emptySpanM="1"
+              columnsL="1" columnsM="1">
+              <form:content>
+                <Label text="ID"/>
+                <Text text="{ID}"/>
+                <Label text="Customer"/>
+                <Text text="{customerName}"/>
+                <Label text="Book ID"/>
+                <Text text="{bookID}"/>
+                <Label text="Quantity"/>
+                <ObjectNumber number="{quantity}"/>
+                <Label text="Total Price"/>
+                <ObjectNumber number="{totalPrice}" unit="EUR"/>
+                <Label text="Status"/>
+                <ObjectStatus
+                  text="{status}"
+                  state="{= ${status} === 'delivered' ? 'Success' : ${status} === 'cancelled' ? 'Error' : 'Warning'}"/>
+              </form:content>
+            </form:SimpleForm>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+    </uxap:sections>
+
+  </uxap:ObjectPageLayout>
+</mvc:View>

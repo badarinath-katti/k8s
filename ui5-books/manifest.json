@@ -1,0 +1,67 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "books",
+    "type": "application",
+    "title": "Books",
+    "dataSources": {
+      "BooksService": {
+        "uri": "/odata/v4/BooksService/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "books.view.App",
+      "type": "XML",
+      "id": "app"
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "books.view",
+        "controlId": "appNav",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        {
+          "name": "list",
+          "pattern": "",
+          "target": "listReport"
+        },
+        {
+          "name": "object",
+          "pattern": "Books/{bookId}",
+          "target": "objectPage"
+        }
+      ],
+      "targets": {
+        "listReport": {
+          "viewName": "ListReport",
+          "viewId": "listReport"
+        },
+        "objectPage": {
+          "viewName": "ObjectPage",
+          "viewId": "objectPage"
+        }
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "BooksService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true
+        }
+      }
+    }
+  }
+}

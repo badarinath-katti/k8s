@@ -1,0 +1,59 @@
+<mvc:View
+  controllerName="orders.controller.ListReport"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  displayBlock="true">
+
+  <Page title="Orders" class="sapUiContentPadding">
+    <subHeader>
+      <Bar>
+        <contentLeft>
+          <SearchField
+            width="20rem"
+            search=".onSearch"
+            liveChange=".onSearch"/>
+        </contentLeft>
+      </Bar>
+    </subHeader>
+
+    <Table
+      id="ordersTable"
+      items="{/Orders}"
+      mode="SingleSelectMaster"
+      growing="true"
+      growingThreshold="20"
+      noDataText="No orders found">
+
+      <headerToolbar>
+        <OverflowToolbar>
+          <Title text="Orders ({= ${/Orders/$count} ?? ''})" level="H3"/>
+          <ToolbarSpacer/>
+        </OverflowToolbar>
+      </headerToolbar>
+
+      <columns>
+        <Column width="5rem"><Text text="ID"/></Column>
+        <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Customer"/></Column>
+        <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Book ID"/></Column>
+        <Column hAlign="End"><Text text="Quantity"/></Column>
+        <Column hAlign="End"><Text text="Total Price"/></Column>
+        <Column hAlign="Center"><Text text="Status"/></Column>
+      </columns>
+
+      <items>
+        <ColumnListItem type="Navigation" press=".onItemPress">
+          <cells>
+            <ObjectIdentifier title="{ID}"/>
+            <Text text="{customerName}"/>
+            <Text text="{bookID}"/>
+            <ObjectNumber number="{quantity}"/>
+            <ObjectNumber number="{totalPrice}" unit="EUR"/>
+            <ObjectStatus
+              text="{status}"
+              state="{= ${status} === 'delivered' ? 'Success' : ${status} === 'cancelled' ? 'Error' : 'Warning'}"/>
+          </cells>
+        </ColumnListItem>
+      </items>
+    </Table>
+  </Page>
+</mvc:View>

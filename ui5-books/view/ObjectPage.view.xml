@@ -1,0 +1,57 @@
+<mvc:View
+  controllerName="books.controller.ObjectPage"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:uxap="sap.uxap"
+  xmlns:layout="sap.ui.layout"
+  xmlns:form="sap.ui.layout.form"
+  displayBlock="true">
+
+  <uxap:ObjectPageLayout id="objectPage" showTitleInHeaderContent="true">
+
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle>
+        <uxap:expandedHeading>
+          <Title text="{title}" wrapping="true"/>
+        </uxap:expandedHeading>
+        <uxap:snappedHeading>
+          <Title text="{title}" wrapping="true"/>
+        </uxap:snappedHeading>
+        <uxap:expandedContent>
+          <Label text="{author}" design="Bold"/>
+        </uxap:expandedContent>
+        <uxap:actions>
+          <Button text="Back" icon="sap-icon://nav-back" press=".onNavBack"/>
+        </uxap:actions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+
+    <uxap:sections>
+      <uxap:ObjectPageSection title="Details" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection title="">
+            <form:SimpleForm editable="false" layout="ResponsiveGridLayout"
+              labelSpanL="4" labelSpanM="4"
+              emptySpanL="1" emptySpanM="1"
+              columnsL="1" columnsM="1">
+              <form:content>
+                <Label text="ID"/>
+                <Text text="{ID}"/>
+                <Label text="Title"/>
+                <Text text="{title}"/>
+                <Label text="Author"/>
+                <Text text="{author}"/>
+                <Label text="Price"/>
+                <ObjectNumber number="{price}" unit="EUR"/>
+                <Label text="Stock"/>
+                <ObjectNumber number="{stock}"
+                  state="{= ${stock} > 10 ? 'Success' : ${stock} > 0 ? 'Warning' : 'Error'}"/>
+              </form:content>
+            </form:SimpleForm>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+    </uxap:sections>
+
+  </uxap:ObjectPageLayout>
+</mvc:View>
