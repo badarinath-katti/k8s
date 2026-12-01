@@ -28,7 +28,7 @@
 
       <headerToolbar>
         <OverflowToolbar>
-          <Title text="Books ({= ${/Books/$count} ?? ''})" level="H3"/>
+          <Title text="Books" level="H3"/>
           <ToolbarSpacer/>
         </OverflowToolbar>
       </headerToolbar>
