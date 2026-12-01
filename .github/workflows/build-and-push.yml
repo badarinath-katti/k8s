@@ -33,30 +33,57 @@ jobs:
               - 'ui5-orders/**'
               - '.github/workflows/build-and-push.yml'
 
-  books:
+  build:
     needs: changes
-    if: needs.changes.outputs.books == 'true'
-    name: Build & Push books
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-
+    strategy:
+      matrix:
+        include:
+          - service: books
+            java: true
+          - service: orders
+            java: true
+          - service: ui5-books
+            java: false
+          - service: ui5-orders
+            java: false
     steps:
+      - name: Check if changed
+        id: check
+        env:
+          BOOKS_CHANGED: ${{ needs.changes.outputs.books }}
+          ORDERS_CHANGED: ${{ needs.changes.outputs.orders }}
+          UI5_BOOKS_CHANGED: ${{ needs.changes.outputs['ui5-books'] }}
+          UI5_ORDERS_CHANGED: ${{ needs.changes.outputs['ui5-orders'] }}
+        run: |
+          case "${{ matrix.service }}" in
+            books)      [ "$BOOKS_CHANGED"      = "true" ] || echo "skip=true" >> $GITHUB_OUTPUT ;;
+            orders)     [ "$ORDERS_CHANGED"     = "true" ] || echo "skip=true" >> $GITHUB_OUTPUT ;;
+            ui5-books)  [ "$UI5_BOOKS_CHANGED"  = "true" ] || echo "skip=true" >> $GITHUB_OUTPUT ;;
+            ui5-orders) [ "$UI5_ORDERS_CHANGED" = "true" ] || echo "skip=true" >> $GITHUB_OUTPUT ;;
+          esac
+
       - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
 
       - name: Set up JDK 25
+        if: steps.check.outputs.skip != 'true' && matrix.java == true
         uses: actions/setup-java@v4
         with:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
 
-      - name: Build books
-        working-directory: books
+      - name: Build Java service
+        if: steps.check.outputs.skip != 'true' && matrix.java == true
+        working-directory: ${{ matrix.service }}/srv
         run: mvn clean install -DskipTests
 
       - name: Log in to GHCR
+        if: steps.check.outputs.skip != 'true'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -64,113 +91,70 @@ jobs:
           password: ${{ secrets.GHCR_30_NOV }}
 
       - name: Set up Docker Buildx
+        if: steps.check.outputs.skip != 'true'
         uses: docker/setup-buildx-action@v3
 
-      - name: Build and push books image
+      - name: Build and push
+        if: steps.check.outputs.skip != 'true'
+        id: push
         uses: docker/build-push-action@v6
         with:
-          context: books
+          context: ${{ matrix.service }}
           push: true
           platforms: linux/arm64
-          tags: ghcr.io/badarinath-katti/books:latest
+          tags: ghcr.io/badarinath-katti/${{ matrix.service }}:latest
 
-  orders:
-    needs: changes
-    if: needs.changes.outputs.orders == 'true'
-    name: Build & Push orders
+      - name: Save digest
+        if: steps.check.outputs.skip != 'true'
+        run: echo "${{ matrix.service }}=${{ steps.push.outputs.digest }}" >> digests.txt
+
+      - name: Upload digest
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.service }}
+          path: digests.txt
+
+  update-gitops:
+    needs: build
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK 25
-        uses: actions/setup-java@v4
+      - name: Download digests
+        uses: actions/download-artifact@v4
         with:
-          java-version: '25'
-          distribution: 'temurin'
-          cache: maven
+          pattern: digest-*
+          merge-multiple: true
+          path: digests
 
-      - name: Build orders
-        working-directory: orders
-        run: mvn clean install -DskipTests
+      - name: Clone k8s-gitops
+        env:
+          GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: |
+          git clone https://x-access-token:${GITOPS_TOKEN}@github.com/badarinath-katti/k8s-gitops.git
+          git config -C k8s-gitops user.email "ci@github.com"
+          git config -C k8s-gitops user.name "GitHub Actions"
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_30_NOV }}
+      - name: Update digests
+        run: |
+          update() {
+            local service=$1 path=$2
+            local digest
+            digest=$(grep "^${service}=" digests/*.txt 2>/dev/null | cut -d= -f2-)
+            [ -z "$digest" ] && return
+            sed -i "s|image: ghcr.io/badarinath-katti/${service}.*|image: ghcr.io/badarinath-katti/${service}@${digest}|" "k8s-gitops/${path}"
+          }
+          update books      apps/books/deployment.yaml
+          update orders     apps/orders/deployment.yaml
+          update ui5-books  apps/ui5-books/deployment.yaml
+          update ui5-orders apps/ui5-orders/deployment.yaml
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build and push orders image
-        uses: docker/build-push-action@v6
-        with:
-          context: orders
-          push: true
-          platforms: linux/arm64
-          tags: ghcr.io/badarinath-katti/orders:latest
-
-  ui5-books:
-    needs: changes
-    if: needs.changes.outputs['ui5-books'] == 'true'
-    name: Build & Push ui5-books
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_30_NOV }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build and push ui5-books image
-        uses: docker/build-push-action@v6
-        with:
-          context: ui5-books
-          push: true
-          platforms: linux/arm64
-          tags: ghcr.io/badarinath-katti/ui5-books:latest
-
-  ui5-orders:
-    needs: changes
-    if: needs.changes.outputs['ui5-orders'] == 'true'
-    name: Build & Push ui5-orders
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_30_NOV }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build and push ui5-orders image
-        uses: docker/build-push-action@v6
-        with:
-          context: ui5-orders
-          push: true
-          platforms: linux/arm64
-          tags: ghcr.io/badarinath-katti/ui5-orders:latest
+      - name: Commit and push
+        env:
+          GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: |
+          cd k8s-gitops
+          git add apps/
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "ci: update image digests"
+          git push
