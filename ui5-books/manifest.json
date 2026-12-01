@@ -56,6 +56,7 @@
       "": {
         "dataSource": "BooksService",
         "preload": true,
+        "type": "sap.ui.model.odata.v4.ODataModel",
         "settings": {
           "synchronizationMode": "None",
           "operationMode": "Server",
