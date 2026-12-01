@@ -38,10 +38,13 @@ sap.ui.define([
     },
 
     _fetchBook: function (iBookId) {
+      console.log("_fetchBook called with", iBookId);
       var oBooksModel = this.getOwnerComponent().getModel("books");
       var oContext = oBooksModel.bindContext("/Books(" + iBookId + ")");
       oContext.requestObject().then(function (oBook) {
-        this.getView().getModel("bookInfo").setData(oBook || {});
+        var oBookModel = this.getView().getModel("bookInfo");
+        oBookModel.setData(oBook || {});
+        oBookModel.refresh();
       }.bind(this));
     },
 
