@@ -2,7 +2,7 @@
 spring:
   sql:
     init:
-      mode: always
+      mode: never
   config.activate.on-profile: default
   datasource:
     url: jdbc:postgresql://orders-db:5432/orders
@@ -20,4 +20,4 @@ books:
 cds:
   data-source.auto-config.enabled: false
   datasource:
-    deploy-schema: true
+    deploy-schema: false
